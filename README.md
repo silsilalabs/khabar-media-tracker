@@ -47,7 +47,12 @@ Branches use `feat/`, `fix/`, `chore/`, `docs/`, `refactor/` or `test/`.
 
 4. In Cloudflare Zero Trust, open your tunnel and add a public hostname: `khabar.silsilalabs.com` pointing to `http://khabar:3000`. Cloudflare creates the DNS record for you.
 
-To update: `git pull && docker compose up -d --build`. The database stays in `./data`; back up that folder.
+To update: `git pull && docker compose up -d --build`. The database lives in the `khabar-data` Docker volume and survives rebuilds. To back it up:
+
+```sh
+docker compose exec khabar node -e "new (require('node:sqlite').DatabaseSync)('/data/khabar.sqlite').exec(\"VACUUM INTO '/data/backup.sqlite'\")"
+docker compose cp khabar:/data/backup.sqlite ./khabar-backup.sqlite
+```
 
 ## Configuration
 

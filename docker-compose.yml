@@ -11,7 +11,9 @@ services:
       NODE_ENV: production
       DATA_DIR: /data
     volumes:
-      - ./data:/data
+      # A named volume, so Docker copies the image's /data ownership and the
+      # non-root container user can write the database.
+      - khabar-data:/data
     # Only reachable from this machine. The tunnel connects over the Docker
     # network, so nothing needs to be open to the internet or the LAN.
     ports:
@@ -19,6 +21,9 @@ services:
     networks:
       - default
       - media
+
+volumes:
+  khabar-data:
 
 networks:
   # The existing network your Jellyfin, Jellyseerr, Uptime Kuma and cloudflared
