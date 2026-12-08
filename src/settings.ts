@@ -1,5 +1,5 @@
 export type Theme = "light" | "dark";
-export type Route = "landing" | "workspace" | "account";
+export type Route = "status" | "dashboard" | "sign-in";
 
 export function themeFrom(value: unknown, prefersDark: boolean): Theme {
   if (value === "light" || value === "dark") return value;
@@ -7,9 +7,9 @@ export function themeFrom(value: unknown, prefersDark: boolean): Theme {
 }
 
 export function routeFrom(hash: string): Route {
-  if (hash === "#/app") return "workspace";
-  if (hash === "#/account") return "account";
-  return "landing";
+  if (hash === "#/dashboard") return "dashboard";
+  if (hash === "#/sign-in") return "sign-in";
+  return "status";
 }
 
 export function oppositeTheme(theme: Theme): Theme {

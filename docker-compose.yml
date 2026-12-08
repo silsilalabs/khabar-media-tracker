@@ -1,0 +1,28 @@
+# Runs Khabar on the homelab. Cloudflare Tunnel publishes it at
+# khabar.silsilalabs.com; see README "Deploy" for the tunnel route.
+services:
+  khabar:
+    build: .
+    image: khabar-media-tracker:latest
+    container_name: khabar
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    # Only reachable from this machine. The tunnel connects over the Docker
+    # network, so nothing needs to be open to the internet or the LAN.
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - default
+      - media
+
+networks:
+  # The existing network your Jellyfin, Jellyseerr, Uptime Kuma and cloudflared
+  # containers share. Change the name to match yours.
+  media:
+    external: true
+    name: media

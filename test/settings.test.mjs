@@ -11,10 +11,10 @@ test("the stored theme overrides the system, but invalid values don't", () => {
   assert.equal(oppositeTheme("light"), "dark");
 });
 
-test("the workspace is explicit; unknown and empty hashes open the landing", () => {
-  assert.equal(routeFrom("#/app"), "workspace");
-  assert.equal(routeFrom("#/account"), "account");
+test("known hashes pick their page; anything else opens the status page", () => {
+  assert.equal(routeFrom("#/dashboard"), "dashboard");
+  assert.equal(routeFrom("#/sign-in"), "sign-in");
   for (const value of ["", "#/", "#/missing"]) {
-    assert.equal(routeFrom(value), "landing");
+    assert.equal(routeFrom(value), "status");
   }
 });
