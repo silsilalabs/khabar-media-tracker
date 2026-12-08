@@ -121,3 +121,6 @@ button:disabled {
   background: var(--sl-danger-bg);
   border-radius: var(--sl-radius-control);
 }
+.content .note {
+  font-size: 0.9375rem;
+}

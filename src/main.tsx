@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Account, useSession } from "./Account";
-import type { AuthState } from "./Account";
+import { fetchPublicConfig } from "./api";
+import type { PublicConfig } from "./api";
 import { product } from "./product";
 import { oppositeTheme, routeFrom, themeFrom } from "./settings";
 import type { Route } from "./settings";
@@ -16,10 +16,16 @@ function readSavedTheme(): string | null {
   }
 }
 
+const titles: Record<Route, string> = {
+  status: "Status",
+  dashboard: "Dashboard",
+  "sign-in": "Sign in",
+};
+
 function App() {
   const [route, setRoute] = useState(() => routeFrom(location.hash));
   const previousRoute = useRef(route);
-  const auth = useSession();
+  const [config, setConfig] = useState<PublicConfig | null>(null);
   const [theme, setTheme] = useState(() =>
     themeFrom(
       readSavedTheme(),
@@ -34,10 +40,10 @@ function App() {
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
   useEffect(() => {
-    const titles = { landing: "", workspace: "Workspace", account: "Account" };
-    document.title = titles[route]
-      ? `${titles[route]} | ${product.name}`
-      : product.name;
+    fetchPublicConfig().then(setConfig);
+  }, []);
+  useEffect(() => {
+    document.title = `${titles[route]} | ${product.name}`;
     if (previousRoute.current !== route) {
       document.getElementById("page-title")?.focus();
       previousRoute.current = route;
@@ -57,63 +63,104 @@ function App() {
     <>
       <header className="page-header wrap">
         <nav aria-label="Main navigation">
-          <a href="#/" aria-current={route === "landing" ? "page" : undefined}>
+          <a href="#/" aria-current={route === "status" ? "page" : undefined}>
             {product.name}
           </a>
           <a
-            href="#/app"
-            aria-current={route === "workspace" ? "page" : undefined}
+            href="#/dashboard"
+            aria-current={route === "dashboard" ? "page" : undefined}
           >
-            Workspace
+            Dashboard
           </a>
           <a
-            href="#/account"
-            aria-current={route === "account" ? "page" : undefined}
+            href="#/sign-in"
+            aria-current={route === "sign-in" ? "page" : undefined}
           >
-            {auth.session ? "Account" : "Sign in"}
+            Sign in
           </a>
         </nav>
         <button type="button" onClick={() => setTheme(nextTheme)}>
           Use {nextTheme} theme
         </button>
       </header>
-      <Main route={route} auth={auth} />
+      <Main route={route} config={config} />
     </>
   );
 }
 
-function Main({ route, auth }: { route: Route; auth: AuthState }) {
-  if (route === "account") return <Account {...auth} />;
-  if (route === "workspace") {
+function NotConnected({
+  service,
+  connected,
+}: {
+  service: string;
+  connected: boolean | undefined;
+}) {
+  if (connected) return null;
+  return (
+    <p className="note">
+      {service} isn't connected yet. Set it in the server's <code>.env</code>.
+    </p>
+  );
+}
+
+function Main({
+  route,
+  config,
+}: {
+  route: Route;
+  config: PublicConfig | null;
+}) {
+  const integrations = config?.integrations;
+  if (route === "sign-in") {
     return (
       <main className="wrap content">
-        <p className="eyebrow">Starter workspace</p>
+        <p className="eyebrow">{product.name}</p>
         <h1 id="page-title" tabIndex={-1}>
-          Workspace
+          Sign in
         </h1>
-        <section className="panel" aria-labelledby="empty-title">
-          <h2 id="empty-title">Nothing here yet</h2>
+        <section className="panel" aria-labelledby="sign-in-title">
+          <h2 id="sign-in-title">Coming soon</h2>
+          <p>You'll sign in here with your Jellyfin username and password.</p>
+          <NotConnected service="Jellyfin" connected={integrations?.jellyfin} />
+        </section>
+      </main>
+    );
+  }
+  if (route === "dashboard") {
+    return (
+      <main className="wrap content">
+        <p className="eyebrow">{product.name}</p>
+        <h1 id="page-title" tabIndex={-1}>
+          Dashboard
+        </h1>
+        <section className="panel" aria-labelledby="dashboard-title">
+          <h2 id="dashboard-title">Coming soon</h2>
           <p>
-            Start with one feature and replace this empty state. This route is
-            public; it is not a signed-in area.
+            Your requests, what was added recently, and what to keep watching.
           </p>
+          <NotConnected
+            service="Jellyseerr"
+            connected={integrations?.jellyseerr}
+          />
         </section>
       </main>
     );
   }
   return (
     <main className="wrap content">
-      <p className="eyebrow">Silsila Labs</p>
+      <p className="eyebrow">Ghar media server</p>
       <h1 id="page-title" tabIndex={-1}>
-        A place to start.
+        Status
       </h1>
-      <p>
-        A small landing page and workspace. Add the things your new app needs,
-        not everything the last one did.
-      </p>
-      <a href="#/app" className="primary">
-        Open workspace
-      </a>
+      <p>{product.tagline}</p>
+      <section className="panel" aria-labelledby="status-title">
+        <h2 id="status-title">Service status</h2>
+        <p>Live up and down status from Uptime Kuma will show here.</p>
+        <NotConnected
+          service="Uptime Kuma"
+          connected={integrations?.uptimeKuma}
+        />
+      </section>
     </main>
   );
 }

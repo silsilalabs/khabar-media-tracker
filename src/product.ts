@@ -1,6 +1,8 @@
-// Rename these for the new product. Choose an approved brand; starter uses the shared neutral theme.
+// Khabar uses the shared neutral theme until silsilalabs/ui has a Khabar brand.
 export const product = {
-  name: "Silsila App Starter",
+  name: "Khabar",
+  tagline:
+    "What's up, what's new, and what you asked for on the Ghar media server.",
   brand: "starter",
-  themeStorageKey: "silsila-starter-theme",
+  themeStorageKey: "khabar-theme",
 } as const;

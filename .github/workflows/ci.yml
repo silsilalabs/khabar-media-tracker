@@ -1,6 +1,7 @@
 name: Checks
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -15,3 +16,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t khabar-media-tracker:ci .
+      - name: Container starts and answers its health check
+        run: |
+          docker run -d --name khabar -p 3000:3000 \
+            -e SESSION_SECRET="$(openssl rand -hex 32)" khabar-media-tracker:ci
+          for i in $(seq 1 20); do
+            curl -fsS http://localhost:3000/api/health && exit 0
+            sleep 1
+          done
+          docker logs khabar
+          exit 1

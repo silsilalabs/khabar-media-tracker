@@ -1,16 +1,19 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-import { supabaseConfigFrom } from "./src/backend";
 
+// In development, Vite serves the web app and forwards /api to the Khabar
+// server (npm run dev:server). In production the server serves dist/ itself.
 export default defineConfig(({ mode }) => {
-  // Fail the build, before any asset is written, if the Supabase values are
-  // half-set or a secret key would be embedded in the public bundle.
-  supabaseConfigFrom({
-    ...loadEnv(mode, process.cwd(), "VITE_"),
-    ...process.env,
-  });
+  // Read only PORT from .env so the proxy follows the server. Nothing else
+  // from the server's settings goes near the client bundle.
+  const port =
+    process.env.PORT ?? loadEnv(mode, process.cwd(), "").PORT ?? "3000";
   return {
-    base: "./",
     plugins: [react()],
+    server: {
+      proxy: {
+        "/api": `http://localhost:${port}`,
+      },
+    },
   };
 });
