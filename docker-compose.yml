@@ -1,5 +1,6 @@
-# Runs Khabar on the homelab. Cloudflare Tunnel publishes it at
-# khabar.silsilalabs.com; see README "Deploy" for the tunnel route.
+# Runs the Khabar server on the homelab. Cloudflare Tunnel publishes it at
+# khabar-api.silsilalabs.com, and the Vercel site forwards /api to it.
+# See README "Deploy".
 services:
   khabar:
     build: .
