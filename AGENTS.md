@@ -1,6 +1,7 @@
 # Khabar guidance
 
 - Khabar is a portal for users of the Ghar Jellyfin server. Read `README.md` for the architecture and roadmap.
+- The web app is hosted on Vercel; the server runs on the homelab at khabar-api.silsilalabs.com, and `vercel.json` forwards `/api/*` there. Don't add Vercel functions or move server code to Vercel.
 - The browser only calls Khabar's own `/api`. All calls to Jellyfin, Jellyseerr and Uptime Kuma go through `server/`. Never put a service URL, API key, or Jellyfin token in client code, a `VITE_` variable, or an API response.
 - Read Uptime Kuma's status page or API; don't rebuild monitoring. Keep media, users and requests in Jellyfin/Jellyseerr; SQLite is only for Khabar's own data.
 - Add settings to `server/config.ts`, validate them there, and document them in `.env.example` and the README.

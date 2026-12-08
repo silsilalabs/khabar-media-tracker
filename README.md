@@ -8,6 +8,7 @@ This repository is the scaffold. Features land in the order of the roadmap below
 
 - **Web app** (`src/`): React, TypeScript and Vite, styled with the shared [Silsila Labs UI](https://github.com/silsilalabs/ui) tokens.
 - **Server** (`server/`): a small [Hono](https://hono.dev) app on Node. It serves the built web app and Khabar's `/api`, and is the only part that talks to Jellyfin, Jellyseerr and Uptime Kuma, so API keys and internal addresses never reach the browser. Node runs the TypeScript directly; there is no server build step.
+- **Hosting**: the web app is on Vercel at khabar.silsilalabs.com. The server runs in Docker on the homelab and is published through Cloudflare Tunnel at `khabar-api.silsilalabs.com`. `vercel.json` forwards `/api/*` from the site to it, so the browser only ever talks to khabar.silsilalabs.com and session cookies stay on that domain.
 - **Data**: SQLite through Node's built-in `node:sqlite`, in `DATA_DIR/khabar.sqlite`. Only Khabar's own data lives here (sessions, announcements, settings). Migrations are in `server/db.ts`.
 
 ## Develop
@@ -25,7 +26,11 @@ Run `npm run check` before pushing. CI runs the same formatting check, tests, ty
 
 Branches use `feat/`, `fix/`, `chore/`, `docs/`, `refactor/` or `test/`.
 
-## Deploy on the homelab
+## Deploy
+
+Khabar has two parts. Set up the homelab server first, then the Vercel site.
+
+### Server on the homelab
 
 1. Clone the repository on the homelab machine and create the config:
 
@@ -45,14 +50,20 @@ Branches use `feat/`, `fix/`, `chore/`, `docs/`, `refactor/` or `test/`.
    curl http://127.0.0.1:3000/api/health   # {"ok":true}
    ```
 
-4. In Cloudflare Zero Trust, open your tunnel and add a public hostname: `khabar.silsilalabs.com` pointing to `http://khabar:3000`. Cloudflare creates the DNS record for you.
+4. In Cloudflare Zero Trust, open your tunnel and add a public hostname: `khabar-api.silsilalabs.com` pointing to `http://khabar:3000`. Cloudflare creates the DNS record for you. Check it with `curl https://khabar-api.silsilalabs.com/api/health`.
 
-To update: `git pull && docker compose up -d --build`. The database lives in the `khabar-data` Docker volume and survives rebuilds. To back it up:
+To update the server: `git pull && docker compose up -d --build`. The database lives in the `khabar-data` Docker volume and survives rebuilds. To back it up:
 
 ```sh
 docker compose exec khabar node -e "new (require('node:sqlite').DatabaseSync)('/data/khabar.sqlite').exec(\"VACUUM INTO '/data/backup.sqlite'\")"
 docker compose cp khabar:/data/backup.sqlite ./khabar-backup.sqlite
 ```
+
+### Site on Vercel
+
+The Vercel project `khabar` builds every push to `main` (`vercel.json` sets the build and the `/api` forward). It serves khabar.silsilalabs.com, which needs one Cloudflare DNS record: CNAME `khabar` to `cname.vercel-dns.com`, proxy off.
+
+If you change the API hostname, update the `destination` in `vercel.json` to match.
 
 ## Configuration
 
