@@ -32,7 +32,7 @@
     "@vitejs/plugin-react": "6.3.0",
     "prettier": "3.10.1",
     "typescript": "7.0.2",
-    "vite": "8.3.8"
+    "vite": "8.4.1"
   },
   "description": "Khabar: status, requests and what is new on the Ghar Jellyfin server",
   "license": "GPL-3.0-only"
