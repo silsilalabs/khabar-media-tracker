@@ -10,3 +10,4 @@
 - Use synthetic data in tests, never real users, watch history, or keys.
 - Branches: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`, `test/`.
 - Run `npm ci` then `npm run check` before opening a PR. If you touch the server or Dockerfile, also run `docker build .`. Smoke-test UI changes at phone and desktop widths, in both themes, with the keyboard.
+- The homelab pulls the image that `.github/workflows/publish.yml` publishes to GHCR for amd64 and arm64. Keep the Dockerfile building on both, and keep `docker-compose.yml` pull-only; local builds go through `docker-compose.build.yml`.

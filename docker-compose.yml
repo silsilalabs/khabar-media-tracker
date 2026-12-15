@@ -2,8 +2,9 @@
 # khabar.silsilalabs.com; see README "Deploy" for the tunnel route.
 services:
   khabar:
-    build: .
-    image: khabar-media-tracker:latest
+    # Published by .github/workflows/publish.yml on every push to main. Pin a
+    # tag such as :sha-1a2b3c4 instead of :latest to hold a version.
+    image: ghcr.io/silsilalabs/khabar-media-tracker:latest
     container_name: khabar
     restart: unless-stopped
     env_file: .env
