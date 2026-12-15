@@ -23,31 +23,40 @@ npm run dev                 # web app on http://localhost:5173, forwards /api
 
 Run `npm run check` before pushing. CI runs the same formatting check, tests, typecheck and build, and also builds the Docker image and checks that it answers `/api/health`.
 
+To run your local changes in Docker, build the image from the checkout instead of pulling it: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.
+
 Branches use `feat/`, `fix/`, `chore/`, `docs/`, `refactor/` or `test/`.
 
 ## Deploy on the homelab
 
-1. Clone the repository on the homelab machine and create the config:
+Khabar's image is published to GitHub Container Registry as `ghcr.io/silsilalabs/khabar-media-tracker` on every push to `main`, for amd64 and arm64. The homelab pulls it, so you don't need to clone or build anything.
+
+1. On the homelab machine, make a folder and download the compose file and the example config:
 
    ```sh
-   cp .env.example .env
-   openssl rand -hex 32        # paste into SESSION_SECRET
+   mkdir -p ~/khabar && cd ~/khabar
+   curl -fsSLO https://raw.githubusercontent.com/silsilalabs/khabar-media-tracker/main/docker-compose.yml
+   curl -fsSL -o .env https://raw.githubusercontent.com/silsilalabs/khabar-media-tracker/main/.env.example
+   openssl rand -hex 32        # paste into SESSION_SECRET in .env
    ```
 
-   Fill in the Jellyfin, Jellyseerr and Uptime Kuma settings with the addresses Khabar can reach on your Docker network (for example `http://jellyfin:8096`).
+   Fill in the Jellyfin, Jellyseerr and Uptime Kuma settings in `.env` with the addresses Khabar can reach on your Docker network (for example `http://jellyfin:8096`).
 
 2. In `docker-compose.yml`, set the `media` network name to the network your Jellyfin, Jellyseerr, Uptime Kuma and `cloudflared` containers share.
 
-3. Start it:
+3. Pull the image and start it:
 
    ```sh
-   docker compose up -d --build
+   docker compose pull
+   docker compose up -d
    curl http://127.0.0.1:3000/api/health   # {"ok":true}
    ```
 
+   If the package on GHCR is private, `docker compose pull` fails with "denied" until you sign in once with a GitHub personal access token (classic) that has the `read:packages` scope: `docker login ghcr.io -u <your GitHub username>`.
+
 4. In Cloudflare Zero Trust, open your tunnel and add a public hostname: `khabar.silsilalabs.com` pointing to `http://khabar:3000`. Cloudflare creates the DNS record for you.
 
-To update: `git pull && docker compose up -d --build`. The database lives in the `khabar-data` Docker volume and survives rebuilds. To back it up:
+To update: `docker compose pull && docker compose up -d`. Each push to `main` publishes a new `:latest`, and a tool such as Watchtower can do this for you if you'd rather not run it by hand. To hold a version, change `:latest` in `docker-compose.yml` to a `:sha-<commit>` tag from the package page. The database lives in the `khabar-data` Docker volume and survives updates. To back it up:
 
 ```sh
 docker compose exec khabar node -e "new (require('node:sqlite').DatabaseSync)('/data/khabar.sqlite').exec(\"VACUUM INTO '/data/backup.sqlite'\")"

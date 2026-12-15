@@ -1,0 +1,8 @@
+# Builds the image from this checkout instead of pulling it from GHCR. Use it
+# when testing local changes in Docker:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  khabar:
+    build: .
+    image: khabar-media-tracker:dev
+    pull_policy: build
