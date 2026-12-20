@@ -83,7 +83,7 @@ The MVP is done when it runs at khabar.silsilalabs.com with Jellyfin sign-in, li
 
 ## Design system
 
-`src/silsila-tokens.css` is a generated snapshot of the shared UI. Don't edit it by hand. To upgrade, check out the UI repo and run `npm run sync:ui -- ../ui`, then `npm run check`, in its own PR. Khabar uses the neutral theme until the UI repo has a Khabar brand.
+Khabar uses `@silsilalabs/ui` with the `khabar` (Cinema Claret) brand via `<ThemeProvider brand="khabar">`. Shared tokens and components are updated through normal npm releases tracked by `.github/dependabot.yml`.
 
 ## License
 
