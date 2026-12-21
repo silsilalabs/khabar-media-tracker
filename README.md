@@ -6,7 +6,7 @@ This repository is the scaffold. Features land in the order of the roadmap below
 
 ## How it fits together
 
-- **Web app** (`src/`): React, TypeScript and Vite, styled with the shared [Silsila Labs UI](https://github.com/silsilalabs/ui) tokens.
+- **Web app** (`src/`): React, TypeScript and Vite, built on the shared [Silsila Labs UI](https://github.com/silsilalabs/ui) library (`@silsilalabs/ui`, pinned to an exact version) with its Khabar brand theme. Khabar's own CSS in `src/styles.css` only sets page widths.
 - **Server** (`server/`): a small [Hono](https://hono.dev) app on Node. It serves the built web app and Khabar's `/api`, and is the only part that talks to Jellyfin, Jellyseerr and Uptime Kuma, so API keys and internal addresses never reach the browser. Node runs the TypeScript directly; there is no server build step.
 - **Hosting**: the web app is on Vercel at khabar.silsilalabs.com. The server runs in Docker on the homelab and is published through Cloudflare Tunnel at `khabar-api.silsilalabs.com`. `vercel.json` forwards `/api/*` from the site to it, so the browser only ever talks to khabar.silsilalabs.com and session cookies stay on that domain.
 - **Data**: SQLite through Node's built-in `node:sqlite`, in `DATA_DIR/khabar.sqlite`. Only Khabar's own data lives here (sessions, announcements, settings). Migrations are in `server/db.ts`.

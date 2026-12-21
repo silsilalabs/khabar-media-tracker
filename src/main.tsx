@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "@silsilalabs/ui/styles.css";
 import {
   Alert,
+  AppIcon,
   AppShell,
   Badge,
   Heading,
@@ -129,10 +130,10 @@ function App() {
       <AppShell
         mainId={MAIN_ID}
         brand={
-          <Inline gap="2" align="center" className="khabar-brand">
-            <span className="khabar-brand__tile" aria-hidden="true">
+          <Inline gap="2" align="center">
+            <AppIcon brand={product.brand} size="sm" decorative>
               <Film size={18} />
-            </span>
+            </AppIcon>
             <Heading level={2} size="section">
               {product.name}
             </Heading>
