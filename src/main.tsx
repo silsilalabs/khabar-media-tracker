@@ -131,7 +131,12 @@ function App() {
         mainId={MAIN_ID}
         brand={
           <Inline gap="2" align="center">
-            <AppIcon brand={product.brand} size="sm" decorative>
+            <AppIcon
+              brand={product.brand}
+              size="sm"
+              decorative
+              className="khabar-brand-icon"
+            >
               <Film size={18} />
             </AppIcon>
             <Heading level={2} size="section">

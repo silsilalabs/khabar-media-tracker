@@ -1,3 +1,16 @@
+/*
+ * The library colours an AppIcon's icon with --sl-on-primary, which turns
+ * dark in Khabar's dark theme while the tile stays claret. Keep the film
+ * icon the cream that Khabar's light theme uses, in every theme.
+ */
+:root {
+  --khabar-icon-fg: #fdf8f0;
+}
+
+.khabar-brand-icon {
+  color: var(--khabar-icon-fg);
+}
+
 .khabar-page {
   max-inline-size: 64rem;
   margin-inline: auto;
