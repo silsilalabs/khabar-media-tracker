@@ -17,14 +17,7 @@ import {
   ThemeProvider,
 } from "@silsilalabs/ui";
 import type { SidebarGroup } from "@silsilalabs/ui";
-import {
-  Activity,
-  Film,
-  LayoutDashboard,
-  LogIn,
-  Moon,
-  Sun,
-} from "lucide-react";
+import { Activity, LayoutDashboard, LogIn, Moon, Sun } from "lucide-react";
 import { fetchPublicConfig } from "./api";
 import type { PublicConfig } from "./api";
 import { product } from "./product";
@@ -131,14 +124,7 @@ function App() {
         mainId={MAIN_ID}
         brand={
           <Inline gap="2" align="center">
-            <AppIcon
-              brand={product.brand}
-              size="sm"
-              decorative
-              className="khabar-brand-icon"
-            >
-              <Film size={18} />
-            </AppIcon>
+            <AppIcon brand={product.brand} size="sm" decorative />
             <Heading level={2} size="section">
               {product.name}
             </Heading>
