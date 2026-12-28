@@ -26,6 +26,21 @@ const migrations: string[] = [
      key TEXT PRIMARY KEY,
      value TEXT NOT NULL
    );`,
+  // Nothing wrote to sessions before Jellyfin sign-in, so it is safe to replace.
+  // Times are milliseconds since 1970. jellyfin_token is encrypted.
+  `DROP TABLE sessions;
+   CREATE TABLE sessions (
+     id TEXT PRIMARY KEY,
+     jellyfin_user_id TEXT NOT NULL,
+     jellyfin_device_id TEXT NOT NULL,
+     jellyfin_token TEXT NOT NULL,
+     user_name TEXT NOT NULL,
+     is_admin INTEGER NOT NULL,
+     created_at INTEGER NOT NULL,
+     checked_at INTEGER NOT NULL,
+     expires_at INTEGER NOT NULL
+   );
+   CREATE INDEX sessions_expires_at ON sessions (expires_at);`,
 ];
 
 export function openDatabase(dataDir: string): DatabaseSync {

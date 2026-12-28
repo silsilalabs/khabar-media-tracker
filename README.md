@@ -2,13 +2,14 @@
 
 Khabar is the portal for people who use the Ghar Jellyfin media server: one place to see whether services are up, follow media requests, find what's new, and get recommendations. It is part of the Ghar homelab family, published by Silsila Labs.
 
-This repository is the scaffold. Features land in the order of the roadmap below.
+Sign-in with Jellyfin works; live status and dashboard data are next. Features land in the order of the roadmap below.
 
 ## How it fits together
 
 - **Web app** (`src/`): React, TypeScript and Vite, built on the shared [Silsila Labs UI](https://github.com/silsilalabs/ui) library (`@silsilalabs/ui`, pinned to an exact version) with its Khabar brand theme. Khabar's own CSS in `src/styles.css` only sets page widths and keeps the brand icon light in dark themes.
 - **Server** (`server/`): a small [Hono](https://hono.dev) app on Node. It serves the built web app and Khabar's `/api`, and is the only part that talks to Jellyfin, Jellyseerr and Uptime Kuma, so API keys and internal addresses never reach the browser. Node runs the TypeScript directly; there is no server build step.
 - **Hosting**: the web app is on Vercel at khabar.silsilalabs.com. The server runs in Docker on the homelab and is published through Cloudflare Tunnel at `khabar-api.silsilalabs.com`. `vercel.json` forwards `/api/*` from the site to it, so the browser only ever talks to khabar.silsilalabs.com and session cookies stay on that domain.
+- **Sign-in**: people use their Jellyfin username and password, which the server checks with Jellyfin and never stores. The browser gets a random session cookie that lasts 30 days; SQLite keeps only a hash of it and the user's Jellyfin token, encrypted with a key made from `SESSION_SECRET`. Khabar asks Jellyfin again every 15 minutes, so removed users and changed admin rights carry over. Five wrong passwords pause that username for 15 minutes.
 - **Data**: SQLite through Node's built-in `node:sqlite`, in `DATA_DIR/khabar.sqlite`. Only Khabar's own data lives here (sessions, announcements, settings). Migrations are in `server/db.ts`.
 
 ## Develop
@@ -76,7 +77,7 @@ If you change the API hostname, update the `destination` in `vercel.json` to mat
 
 ## Configuration
 
-All settings are in `.env` (see `.env.example`). Khabar refuses to start in production with a missing or short `SESSION_SECRET`, a malformed URL, or half of a paired setting (Jellyseerr URL without its key, Uptime Kuma URL without its status page).
+All settings are in `.env` (see `.env.example`). Changing `SESSION_SECRET` signs everyone out. Khabar refuses to start in production with a missing or short `SESSION_SECRET`, a malformed URL, or half of a paired setting (Jellyseerr URL without its key, Uptime Kuma URL without its status page).
 
 ## Roadmap
 

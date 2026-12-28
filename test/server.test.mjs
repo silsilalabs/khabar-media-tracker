@@ -14,7 +14,7 @@ test("migrations create Khabar's tables and are safe to re-run", () => {
     .map((row) => row.name)
     .filter((name) => !name.startsWith("sqlite_"));
   assert.deepEqual(tables, ["announcements", "sessions", "settings"]);
-  assert.equal(migrate(db), 1);
+  assert.equal(migrate(db), 2);
   db.close();
 });
 
