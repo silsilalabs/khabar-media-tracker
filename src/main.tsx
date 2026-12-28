@@ -6,6 +6,7 @@ import {
   AppIcon,
   AppShell,
   Badge,
+  ButtonLink,
   Heading,
   IconButton,
   Inline,
@@ -17,9 +18,17 @@ import {
   ThemeProvider,
 } from "@silsilalabs/ui";
 import type { SidebarGroup } from "@silsilalabs/ui";
-import { Activity, LayoutDashboard, LogIn, Moon, Sun } from "lucide-react";
-import { fetchPublicConfig } from "./api";
-import type { PublicConfig } from "./api";
+import {
+  Activity,
+  CircleUser,
+  LayoutDashboard,
+  LogIn,
+  Moon,
+  Sun,
+} from "lucide-react";
+import { AccountPanel, SignInPanel } from "./account";
+import { fetchPublicConfig, fetchSession } from "./api";
+import type { PublicConfig, SessionUser } from "./api";
 import { product } from "./product";
 import { oppositeTheme, routeFrom, themeFrom } from "./settings";
 import type { Route } from "./settings";
@@ -52,6 +61,8 @@ function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const previousRoute = useRef(route);
   const [config, setConfig] = useState<PublicConfig | null>(null);
+  // Undefined until the server has said who is signed in.
+  const [user, setUser] = useState<SessionUser | null | undefined>();
   const [theme, setTheme] = useState(() =>
     themeFrom(
       readSavedTheme(),
@@ -67,14 +78,16 @@ function App() {
   }, []);
   useEffect(() => {
     fetchPublicConfig().then(setConfig);
+    fetchSession().then(setUser);
   }, []);
+  const title = route === "sign-in" && user ? "Account" : titles[route];
   useEffect(() => {
-    document.title = `${titles[route]} | ${product.name}`;
+    document.title = `${title} | ${product.name}`;
     if (previousRoute.current !== route) {
       document.getElementById(MAIN_ID)?.focus();
       previousRoute.current = route;
     }
-  }, [route]);
+  }, [route, title]);
   useEffect(() => {
     try {
       localStorage.setItem(product.themeStorageKey, theme);
@@ -105,8 +118,8 @@ function App() {
         },
         {
           id: "sign-in",
-          label: "Sign in",
-          icon: LogIn,
+          label: user ? "Account" : "Sign in",
+          icon: user ? CircleUser : LogIn,
           href: "#/sign-in",
           active: route === "sign-in",
         },
@@ -134,7 +147,7 @@ function App() {
         sidebarCollapsed={sidebarCollapsed}
         onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
         topBar={{
-          title: titles[route],
+          title,
           subtitle: subtitles[route],
           actions: (
             <IconButton
@@ -147,7 +160,16 @@ function App() {
           ),
         }}
       >
-        <Main route={route} config={config} />
+        <Main
+          route={route}
+          config={config}
+          user={user}
+          onSignedIn={(signedIn) => {
+            setUser(signedIn);
+            location.hash = "#/dashboard";
+          }}
+          onSignedOut={() => setUser(null)}
+        />
       </AppShell>
     </ThemeProvider>
   );
@@ -171,32 +193,56 @@ function NotConnected({
 function Main({
   route,
   config,
+  user,
+  onSignedIn,
+  onSignedOut,
 }: {
   route: Route;
   config: PublicConfig | null;
+  user: SessionUser | null | undefined;
+  onSignedIn: (user: SessionUser) => void;
+  onSignedOut: () => void;
 }) {
   const integrations = config?.integrations;
 
   if (route === "sign-in") {
     return (
       <div className="khabar-page khabar-page--narrow">
-        <Panel aria-labelledby="sign-in-title">
-          <PanelHeading
-            title={<span id="sign-in-title">Jellyfin sign-in</span>}
-            actions={<Badge tone="neutral">Coming soon</Badge>}
-          />
-          <PanelBody>
-            <Stack gap="3">
-              <Text tone="muted">
-                You'll sign in here with your Jellyfin username and password.
-              </Text>
-              <NotConnected
-                service="Jellyfin"
-                connected={integrations?.jellyfin}
-              />
-            </Stack>
-          </PanelBody>
-        </Panel>
+        <Stack gap="4">
+          {config && (
+            <NotConnected
+              service="Jellyfin"
+              connected={config.integrations.jellyfin}
+            />
+          )}
+          {user && <AccountPanel user={user} onSignedOut={onSignedOut} />}
+          {user === null && <SignInPanel onSignedIn={onSignedIn} />}
+        </Stack>
+      </div>
+    );
+  }
+
+  if (route === "dashboard" && !user) {
+    return (
+      <div className="khabar-page khabar-page--narrow">
+        {user === null && (
+          <Panel aria-labelledby="dashboard-title">
+            <PanelHeading
+              title={<span id="dashboard-title">Your media</span>}
+            />
+            <PanelBody>
+              <Stack gap="4">
+                <Text tone="muted">
+                  Sign in to see your requests, what was added recently, and
+                  what to keep watching.
+                </Text>
+                <ButtonLink href="#/sign-in" variant="primary">
+                  Sign in with Jellyfin
+                </ButtonLink>
+              </Stack>
+            </PanelBody>
+          </Panel>
+        )}
       </div>
     );
   }
